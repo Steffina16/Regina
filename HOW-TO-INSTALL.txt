@@ -1,0 +1,17 @@
+OUR MEMORIES - updated site
+===========================
+1. BACKUP first: download your current htdocs folder (especially albums/ and uploads/).
+2. Upload everything in this zip into htdocs, replacing old files.
+   Do NOT delete your albums/ folder - your photos stay where they are.
+   (Old files you can delete after: sidebar.php, indexsbar.php, css/, js/, api/get-images.php, upload.php old copy is replaced.)
+3. Open config.php and check: DB details, 'together_since' date, 'admins' = your username.
+4. Log in with your admin account, open the menu (top-right / "More") -> "Speed up old photos"
+   and tap "Convert photos". Keep the page open until done. Run once.
+   Afterwards (optional) delete the old JPG/PNG originals there to free space.
+5. Upload new photos: Upload page -> choose album -> select MANY photos at once.
+   They are converted to WebP on your phone/PC before uploading.
+
+Fixed: emojis saving as ????, duplicate .jpg/.jpeg uploads, ../ paths in favorites,
+album-name mismatches, missing login protection on uploads/APIs (CSRF added), password
+checks, dark-mode/mobile layout, favorites with undo, lazy-loaded grids.
+Old links (html/solo.php, html/couple.php, etc.) still work.
