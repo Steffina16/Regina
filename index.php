@@ -60,6 +60,7 @@ page_start(cfg('site_name', 'Our Memories'), ['active' => 'home', 'page' => 'ind
 <section class="tab-panel is-active" id="tab-home" data-panel="home">
   <div class="hero">
     <div class="hero-slides" id="heroSlides">
+      <img class="hero-blur" id="heroBlur" alt="" aria-hidden="true">
       <?php foreach ($hero as $i => $h): ?>
         <img class="hero-slide<?= $i === 0 ? ' is-on' : '' ?>" <?= $i === 0 ? 'src' : 'data-src' ?>="<?= e(url($h['src'])) ?>" alt="" decoding="async">
       <?php endforeach; ?>

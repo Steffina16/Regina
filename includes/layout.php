@@ -163,6 +163,7 @@ function page_end(array $o = []): void
         <li><a href="<?= e(url('upload.php')) ?>"><i class="fa-solid fa-cloud-arrow-up"></i> Upload photos</a></li>
       <?php endif; ?>
       <?php if (is_admin()): ?>
+        <li><a href="<?= e(url('tools/trash.php')) ?>"><i class="fa-regular fa-trash-can"></i> Trash (restore photos)</a></li>
         <li><a href="<?= e(url('tools/convert.php')) ?>"><i class="fa-solid fa-wand-magic-sparkles"></i> Speed up old photos</a></li>
       <?php endif; ?>
     </ul>
@@ -204,6 +205,7 @@ function page_end(array $o = []): void
     <span class="lb-count" id="lbCount"></span>
     <div class="lb-actions">
       <button type="button" class="lb-btn" id="lbFav" aria-label="Favorite" hidden><i class="fa-regular fa-heart"></i></button>
+      <button type="button" class="lb-btn" id="lbDel" aria-label="Delete photo" hidden><i class="fa-regular fa-trash-can"></i></button>
       <a class="lb-btn" id="lbDownload" aria-label="Download" download><i class="fa-solid fa-download"></i></a>
       <button type="button" class="lb-btn" id="lbClose" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
     </div>
@@ -228,6 +230,7 @@ function page_end(array $o = []): void
     'base'      => BASE,
     'csrf'      => csrf_token(),
     'loggedIn'  => (bool)$user,
+    'isAdmin'   => is_admin(),
     'accents'   => array_map(function ($a) { return $a[0]; }, ACCENTS),
     'maxUpload' => max_upload_bytes(),
     'imgMax'    => (int)cfg('image_max_size', 2048),

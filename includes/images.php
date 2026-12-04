@@ -263,3 +263,66 @@ function upload_error_text(int $code): string
         default:                   return 'Upload failed on the server (code ' . $code . ').';
     }
 }
+
+
+/* ======================================================================
+ *  Trash: deleted photos are moved to /trash and kept for 30 days.
+ * ==================================================================== */
+const TRASH_DAYS = 30;
+
+function trash_manifest(): array
+{
+    $f = fs('trash/manifest.json');
+    $d = is_file($f) ? json_decode((string)file_get_contents($f), true) : [];
+    return is_array($d) ? $d : [];
+}
+
+function trash_save(array $m): void
+{
+    if (!is_dir(fs('trash'))) mkdir(fs('trash'), 0755, true);
+    file_put_contents(fs('trash/manifest.json'), json_encode(array_values($m), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), LOCK_EX);
+}
+
+/** Remove trash items older than TRASH_DAYS for good. */
+function trash_purge(): void
+{
+    $m = trash_manifest(); $keep = [];
+    foreach ($m as $it) {
+        if (time() - (int)$it['deleted_at'] > TRASH_DAYS * 86400) trash_remove_files($it);
+        else $keep[] = $it;
+    }
+    if (count($keep) !== count($m)) trash_save($keep);
+}
+
+function trash_remove_files(array $it): void
+{
+    foreach ($it['files'] as $f) @unlink(fs('trash/' . $it['id'] . '/' . $f['saved']));
+    @rmdir(fs('trash/' . $it['id']));
+}
+
+/**
+ * Move one photo (all copies + thumbnail) into the trash.
+ * Returns true when something was trashed.
+ */
+function trash_photo(string $path, array $favRows, int $userId): bool
+{
+    $path = normalize_path($path);
+    $dir = dirname($path);
+    $stem = basename(stem_of($path));
+    $id = date('YmdHis') . '-' . bin2hex(random_bytes(3));
+    $files = [];
+    $try = [];
+    foreach (IMG_EXT as $x) { $try[] = "$dir/$stem.$x"; $try[] = "$dir/$stem." . strtoupper($x); }
+    $try[] = "$dir/thumbs/$stem.webp";
+    foreach (array_unique($try) as $rel) {
+        if (!is_file(fs($rel))) continue;
+        if (!is_dir(fs("trash/$id"))) mkdir(fs("trash/$id"), 0755, true);
+        $saved = count($files) . '-' . basename($rel);
+        if (@rename(fs($rel), fs("trash/$id/$saved"))) $files[] = ['orig' => $rel, 'saved' => $saved];
+    }
+    if (!$files) return false;
+    $m = trash_manifest();
+    $m[] = ['id' => $id, 'name' => $stem, 'album' => album_key_from_path($path), 'deleted_at' => time(), 'by' => $userId, 'files' => $files, 'favorites' => $favRows];
+    trash_save($m);
+    return true;
+}

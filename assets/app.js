@@ -171,7 +171,7 @@
    *  Lightbox: Lightbox.open([{src, fav:{path, on}}], index, {onFav})
    * ===================================================================== */
   var Lightbox = (function () {
-    var box = $('#lightbox'), img = $('#lbImg'), count = $('#lbCount'), favBtn = $('#lbFav'), dl = $('#lbDownload');
+    var delBtn = $('#lbDel'), box = $('#lightbox'), img = $('#lbImg'), count = $('#lbCount'), favBtn = $('#lbFav'), dl = $('#lbDownload');
     var list = [], idx = 0, opts = {}, lastFocus = null, touchX = null, touchY = null;
 
     function show(i) {
@@ -186,6 +186,7 @@
       count.textContent = list.length > 1 ? (idx + 1) + ' / ' + list.length : '';
       $('#lbPrev').hidden = $('#lbNext').hidden = list.length < 2;
       favBtn.hidden = !it.fav || !A.loggedIn;
+      delBtn.hidden = !(opts.onDelete && A.isAdmin);
       if (it.fav) setFav(it.fav.on);
       [1, -1].forEach(function (d) { var n = list[(idx + d + list.length) % list.length]; if (n) { var p = new Image(); p.src = n.src; } });
     }
@@ -213,6 +214,14 @@
     favBtn.addEventListener('click', function () {
       var it = list[idx]; if (!it || !it.fav || !opts.onFav) return;
       opts.onFav(it, idx).then(function (on) { if (typeof on === 'boolean') { it.fav.on = on; setFav(on); } });
+    });
+    delBtn.addEventListener('click', function () {
+      var it = list[idx]; if (!it || !opts.onDelete) return;
+      opts.onDelete(it, idx).then(function (gone) {
+        if (!gone) return;
+        list.splice(idx, 1);
+        if (!list.length) close(); else show(Math.min(idx, list.length - 1));
+      });
     });
     document.addEventListener('keydown', function (e) {
       if (box.hidden) return;

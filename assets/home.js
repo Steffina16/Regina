@@ -9,15 +9,26 @@
 
   /* ---------------- Hero slideshow (loads one photo at a time) ---------------- */
   var slides = Array.prototype.slice.call(document.querySelectorAll('.hero-slide'));
+  var blur = $('heroBlur');
+  function mark(s) {
+    var f = function () {
+      // tall / square photos (selfies) are shown whole on wide screens instead of being cropped
+      s.classList.toggle('is-portrait', s.naturalHeight >= s.naturalWidth * 0.9);
+      if (s.classList.contains('is-on') && blur) { blur.src = s.src; blur.classList.add('is-on'); }
+    };
+    if (s.complete && s.naturalWidth) f(); else s.addEventListener('load', f, { once: true });
+  }
+  slides.forEach(mark);
   if (slides.length > 1 && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     var cur = 0;
-    function prep(i) { var s = slides[i]; if (s.dataset.src) { s.src = s.dataset.src; s.removeAttribute('data-src'); } }
+    function prep(i) { var s = slides[i]; if (s.dataset.src) { s.src = s.dataset.src; s.removeAttribute('data-src'); mark(s); } }
     prep(1);
     setInterval(function () {
       if (document.hidden) return;
       var next = (cur + 1) % slides.length;
       var go = function () {
         slides[cur].classList.remove('is-on'); slides[next].classList.add('is-on'); cur = next;
+        if (blur) blur.src = slides[cur].src;
         prep((cur + 1) % slides.length);
       };
       if (slides[next].complete) go(); else slides[next].onload = go;
